@@ -18,6 +18,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { MobileCartBar } from './components/MobileCartBar';
 import { Footer } from './components/Footer';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
+import { IntroPortfolio } from './components/IntroPortfolio';
 // App instalado (tela inicial): abre direto no cartão da última loja visitada.
 if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
   const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
@@ -38,28 +39,7 @@ function carregarCarrinhoSalvo(): ItemCarrinho[] {
 }
 
 function PaginaGlobal() {
-  return (
-    <div className="min-h-svh px-4 py-14 sm:px-6">
-      <div className="mx-auto max-w-[880px]">
-        <p className="text-[12px] font-semibold tracking-[0.22em] uppercase opacity-60">Layon Dev · Contagem/MG</p>
-        <h1 className="text-4xl sm:text-5xl font-semibold mt-3">Cardápios digitais dos restaurantes</h1>
-        <p className="text-[15px] leading-[1.65] opacity-70 mt-4 max-w-[620px]">
-          Cada restaurante tem seu próprio link com o cardápio dele: o cliente monta o pedido
-          com adicionais e ele cai pronto no WhatsApp da casa.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10">
-          {RESTAURANTES.map((r) => (
-            <a key={r.slug} href={`/${r.slug}`} className="block border border-current/20 rounded-2xl p-6 hover:opacity-80 transition-opacity">
-              <p className="text-2xl font-semibold">{r.nome}</p>
-              <p className="text-[13px] opacity-60 mt-1">{r.cidade}{r.demonstrativo ? ' · demonstrativo' : ''}</p>
-              <p className="text-[14px] leading-[1.6] opacity-70 mt-3">{r.descricao}</p>
-              <p className="text-[13px] font-semibold underline underline-offset-4 mt-4">Abrir o cardápio →</p>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <IntroPortfolio />;
 }
 
 if (RESTAURANTE_ATUAL?.tema) {
