@@ -27,16 +27,22 @@ export function Footer() {
 
           <div className="space-y-2 text-sm md:col-span-4">
             <h3 className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-[#E0B27A]">
-              Informações de exemplo
+              {RESTAURANTE_CONFIG.demonstrativo ? 'Informações de exemplo' : 'Informações da casa'}
             </h3>
             <p>{RESTAURANTE_CONFIG.horarioExemplo}</p>
             <p>{RESTAURANTE_CONFIG.enderecoExemplo}</p>
-            <p className="tabular-nums">
-              Taxa de entrega de exemplo: {formatarMoeda(TAXA_ENTREGA)}
-            </p>
-            <p className="tabular-nums">
-              Tempo estimado de exemplo: {RESTAURANTE_CONFIG.tempoEstimado}
-            </p>
+            {RESTAURANTE_CONFIG.demonstrativo ? (
+              <>
+                <p className="tabular-nums">
+                  Taxa de entrega de exemplo: {formatarMoeda(TAXA_ENTREGA)}
+                </p>
+                <p className="tabular-nums">
+                  Tempo estimado de exemplo: {RESTAURANTE_CONFIG.tempoEstimado}
+                </p>
+              </>
+            ) : (
+              <p>Taxa e prazo de entrega: confirmados no WhatsApp.</p>
+            )}
           </div>
 
           <div className="space-y-2 text-sm md:col-span-3">
@@ -77,7 +83,9 @@ export function Footer() {
             {RESTAURANTE_CONFIG.creditoRodape}
           </p>
           <p>
-            Itens, descrições e preços são apenas de exemplo — sem processamento de pagamento.
+            {RESTAURANTE_CONFIG.demonstrativo
+              ? 'Itens, descrições e preços são apenas de exemplo — sem processamento de pagamento.'
+              : 'Nenhum pagamento é processado neste site — tudo é combinado no WhatsApp.'}
           </p>
         </div>
       </div>

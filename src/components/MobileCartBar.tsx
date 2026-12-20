@@ -23,7 +23,7 @@ export function MobileCartBar({
       <button
         type="button"
         onClick={aoAbrirCarrinho}
-        className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-[#7A1F2B] px-4 py-3 text-white transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B]"
+        className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-accent px-4 py-3 text-white transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 min-w-[28px] items-center justify-center rounded-md bg-white/20 px-1.5 text-xs font-bold tabular-nums">

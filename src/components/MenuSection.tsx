@@ -80,7 +80,7 @@ export function MenuSection({
             onChange={(e) => aoMudarBusca(e.target.value)}
             placeholder="Buscar prato, ingrediente..."
             aria-label="Buscar no cardápio"
-            className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white py-2.5 pr-10 pl-10 text-sm text-[#1C1816] placeholder:text-[#786E67] transition-colors focus:border-[#7A1F2B] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15"
+            className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white py-2.5 pr-10 pl-10 text-sm text-[#1C1816] placeholder:text-[#786E67] transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
           />
           {busca && (
             <button
@@ -110,7 +110,7 @@ export function MenuSection({
             role="tab"
             aria-selected={categoriaAtiva === 'todos'}
             onClick={() => aoMudarCategoria('todos')}
-            className={`min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B] ${
+            className={`min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               categoriaAtiva === 'todos'
                 ? 'bg-[#1C1816] text-white'
                 : 'border border-[#DDD6CB] bg-white text-[#3F3833] hover:border-[#1C1816]/40 hover:text-[#1C1816]'
@@ -128,10 +128,10 @@ export function MenuSection({
                 role="tab"
                 aria-selected={ativo}
                 onClick={() => aoMudarCategoria(cat.id)}
-                className={`min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B] ${
+                className={`min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   ativo
-                    ? 'bg-[#7A1F2B] text-white'
-                    : 'border border-[#DDD6CB] bg-white text-[#3F3833] hover:border-[#7A1F2B]/50 hover:text-[#7A1F2B]'
+                    ? 'bg-accent text-white'
+                    : 'border border-[#DDD6CB] bg-white text-[#3F3833] hover:border-accent/50 hover:text-accent'
                 }`}
               >
                 {cat.nome}
@@ -156,7 +156,7 @@ export function MenuSection({
               aoMudarBusca('');
               aoMudarCategoria('todos');
             }}
-            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-[#1C1816] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7A1F2B]"
+            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-[#1C1816] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent"
           >
             Mostrar cardápio completo
           </button>
@@ -201,7 +201,7 @@ export function MenuSection({
                   aoMudarBusca('');
                   aoMudarCategoria('todos');
                 }}
-                className="cursor-pointer font-medium text-[#7A1F2B] underline-offset-4 hover:underline"
+                className="cursor-pointer font-medium text-accent underline-offset-4 hover:underline"
               >
                 Ver tudo
               </button>

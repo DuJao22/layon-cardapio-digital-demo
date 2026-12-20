@@ -114,7 +114,7 @@ export function ItemDetailModal({
           <div className="space-y-6 p-5 sm:p-6">
             <div>
               <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#6B615A]">
-                <span className="font-semibold text-[#7A1F2B]">
+                <span className="font-semibold text-accent">
                   {NOME_CATEGORIA[item.categoria]}
                 </span>
                 {item.porcao && (
@@ -170,7 +170,7 @@ export function ItemDetailModal({
                               aria-hidden="true"
                               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
                                 marcado
-                                  ? 'border-[#7A1F2B] bg-[#7A1F2B] text-white'
+                                  ? 'border-accent bg-accent text-white'
                                   : 'border-[#B9B0A4] bg-white'
                               }`}
                             >
@@ -209,7 +209,7 @@ export function ItemDetailModal({
                 value={observacao}
                 onChange={(e) => setObservacao(e.target.value)}
                 placeholder="Alguma preferência para este item?"
-                className="mt-2.5 w-full resize-none rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:border-[#7A1F2B] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15"
+                className="mt-2.5 w-full resize-none rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
               />
               <p className="mt-1 text-right text-[11px] tabular-nums text-[#6B615A]">
                 {observacao.length}/180
@@ -252,7 +252,7 @@ export function ItemDetailModal({
             <button
               type="button"
               onClick={handleConfirmar}
-              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-between gap-3 rounded-lg bg-[#7A1F2B] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#621721] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B] sm:px-5 sm:text-base"
+              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-between gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-5 sm:text-base"
             >
               <span>Adicionar</span>
               <span className="tabular-nums">{formatarMoeda(subtotal)}</span>

@@ -87,14 +87,14 @@ export function HeroCarousel({ aoVerItem }: HeroCarouselProps) {
               ·
             </span>
             <span className="text-[#F0E8DE]">
-              {RESTAURANTE_CONFIG.aberto ? RESTAURANTE_CONFIG.statusTexto : 'Fechado no momento'} (exemplo)
+              {RESTAURANTE_CONFIG.aberto ? RESTAURANTE_CONFIG.statusTexto : 'Fechado no momento'}{RESTAURANTE_CONFIG.demonstrativo ? ' (exemplo)' : ''}
             </span>
             <span aria-hidden="true" className="text-[#B87B35]">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5 tabular-nums text-[#E7DED4]">
               <Clock className="h-3.5 w-3.5 text-[#D8A15D]" aria-hidden="true" />
-              {RESTAURANTE_CONFIG.tempoEstimado} (exemplo)
+              {RESTAURANTE_CONFIG.tempoEstimado}{RESTAURANTE_CONFIG.demonstrativo ? ' (exemplo)' : ''}
             </span>
           </div>
 

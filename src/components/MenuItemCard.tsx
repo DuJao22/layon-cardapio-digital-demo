@@ -28,7 +28,7 @@ export function MenuItemCard({
       <button
         type="button"
         onClick={() => aoAbrirDetalhe(item)}
-        className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#7A1F2B]"
+        className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-accent"
         aria-label={`Ver detalhes de ${item.nome}`}
       >
         <div className="aspect-[4/3] w-full overflow-hidden">
@@ -46,7 +46,7 @@ export function MenuItemCard({
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {/* Linha de metadados em texto limpo sem caixas/pílulas */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B615A]">
-          <span className="font-medium text-[#7A1F2B]">
+          <span className="font-medium text-accent">
             {NOME_CATEGORIA[item.categoria]}
           </span>
           {item.porcao && (
@@ -66,9 +66,9 @@ export function MenuItemCard({
         <button
           type="button"
           onClick={() => aoAbrirDetalhe(item)}
-          className="mt-1.5 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#7A1F2B]"
+          className="mt-1.5 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <h3 className="font-display text-lg leading-snug font-semibold text-[#1C1816] transition-colors group-hover:text-[#7A1F2B] sm:text-[19px]">
+          <h3 className="font-display text-lg leading-snug font-semibold text-[#1C1816] transition-colors group-hover:text-accent sm:text-[19px]">
             {item.nome}
           </h3>
         </button>
@@ -95,7 +95,7 @@ export function MenuItemCard({
             onClick={() =>
               temAdicionais ? aoAbrirDetalhe(item) : aoAdicionarRapido(item)
             }
-            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1C1816] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#7A1F2B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B]"
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1C1816] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label={
               temAdicionais
                 ? `Escolher opções e adicionar ${item.nome}`

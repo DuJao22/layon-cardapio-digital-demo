@@ -51,7 +51,7 @@ export function Header({ quantidadeItens, aoAbrirCarrinho }: HeaderProps) {
         <button
           type="button"
           onClick={aoAbrirCarrinho}
-          className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[#7A1F2B] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#621721] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B27A] sm:min-h-[42px] sm:px-4 sm:text-sm"
+          className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B27A] sm:min-h-[42px] sm:px-4 sm:text-sm"
           aria-label={`Ver pedido com ${quantidadeItens} ${quantidadeItens === 1 ? 'item' : 'itens'}`}
         >
           <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={2} />

@@ -153,7 +153,7 @@ export function CartDrawer({
     {
       id: 'pix',
       titulo: 'Pix',
-      subtitulo: 'Chave enviada na confirmação (exemplo)',
+      subtitulo: RESTAURANTE_CONFIG.demonstrativo ? 'Chave enviada na confirmação (exemplo)' : 'Chave enviada na confirmação do pedido',
       icone: QrCode,
     },
     {
@@ -208,7 +208,7 @@ export function CartDrawer({
               </h2>
               <p className="text-xs text-[#6B615A] tabular-nums">
                 {resumo.quantidadeTotal}{' '}
-                {resumo.quantidadeTotal === 1 ? 'item' : 'itens'} · demonstração
+                {resumo.quantidadeTotal === 1 ? 'item' : 'itens'}{RESTAURANTE_CONFIG.demonstrativo ? ' · demonstração' : ''}
               </p>
             </div>
           </div>
@@ -226,20 +226,21 @@ export function CartDrawer({
         {/* Estado vazio */}
         {itens.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFECE6] text-[#7A1F2B]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFECE6] text-accent">
               <ShoppingBag className="h-7 w-7" strokeWidth={1.7} />
             </div>
             <h3 className="font-display mt-4 text-2xl font-semibold text-[#1C1816]">
               Seu pedido está vazio
             </h3>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#5C534E]">
-              Escolha pratos, lanches, pizzas ou bebidas no cardápio para montar
-              seu pedido demonstrativo.
+              {RESTAURANTE_CONFIG.demonstrativo
+                ? 'Escolha pratos, lanches, pizzas ou bebidas no cardápio para montar seu pedido demonstrativo.'
+                : 'Escolha os itens do cardápio para montar seu pedido.'}
             </p>
             <button
               type="button"
               onClick={aoFechar}
-              className="mt-6 inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg bg-[#7A1F2B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#621721]"
+              className="mt-6 inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
             >
               Explorar cardápio
             </button>
@@ -253,7 +254,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={aoLimparCarrinho}
-                  className="cursor-pointer font-medium text-[#7A1F2B] underline-offset-4 hover:underline"
+                  className="cursor-pointer font-medium text-accent underline-offset-4 hover:underline"
                 >
                   Limpar tudo
                 </button>
@@ -286,7 +287,7 @@ export function CartDrawer({
                               type="button"
                               onClick={() => aoRemoverItem(entry.chave)}
                               aria-label={`Remover ${entry.item.nome}`}
-                              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#6B615A] transition-colors hover:bg-[#F9EDEE] hover:text-[#7A1F2B]"
+                              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#6B615A] transition-colors hover:bg-[#F9EDEE] hover:text-accent"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -358,10 +359,12 @@ export function CartDrawer({
                   </span>
                 </div>
                 <div className="flex justify-between text-[#5C534E]">
-                  <span>Taxa de entrega (exemplo)</span>
+                  <span>{RESTAURANTE_CONFIG.demonstrativo ? 'Taxa de entrega (exemplo)' : 'Taxa de entrega'}</span>
                   <span className="font-medium tabular-nums text-[#1C1816]">
                     {checkout.tipoEntrega === 'entrega'
-                      ? formatarMoeda(TAXA_ENTREGA)
+                      ? RESTAURANTE_CONFIG.demonstrativo
+                        ? formatarMoeda(TAXA_ENTREGA)
+                        : 'a combinar'
                       : 'Grátis (retirada)'}
                   </span>
                 </div>
@@ -374,7 +377,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setEtapa('checkout')}
-                className="mt-4 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#7A1F2B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#621721] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1F2B] sm:text-base"
+                className="mt-4 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-base"
               >
                 Continuar para entrega e pagamento
               </button>
@@ -404,7 +407,9 @@ export function CartDrawer({
                         }`}
                       >
                         {tipo === 'entrega'
-                          ? `Entrega (${formatarMoeda(TAXA_ENTREGA)})`
+                          ? RESTAURANTE_CONFIG.demonstrativo
+                        ? `Entrega (${formatarMoeda(TAXA_ENTREGA)})`
+                        : 'Entrega (taxa a combinar)'
                           : 'Retirada (grátis)'}
                       </button>
                     );
@@ -412,7 +417,7 @@ export function CartDrawer({
                 </div>
                 {checkout.tipoEntrega === 'retirada' && (
                   <p className="mt-2 text-xs text-[#5C534E]">
-                    Balcão fictício: {RESTAURANTE_CONFIG.enderecoExemplo}.
+                    {RESTAURANTE_CONFIG.demonstrativo ? 'Balcão fictício' : 'Retirada'}: {RESTAURANTE_CONFIG.enderecoExemplo}.
                   </p>
                 )}
               </div>
@@ -436,10 +441,10 @@ export function CartDrawer({
                     value={checkout.nome}
                     onChange={(e) => atualizarCampo('nome', e.target.value)}
                     placeholder="Ex.: Mariana Silva"
-                    className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15 ${
+                    className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-accent/15 ${
                       tentouEnviar && erros.nome
                         ? 'border-[#991B1B]'
-                        : 'border-[#D9D2C7] focus:border-[#7A1F2B]'
+                        : 'border-[#D9D2C7] focus:border-accent'
                     }`}
                   />
                   {tentouEnviar && erros.nome && (
@@ -465,10 +470,10 @@ export function CartDrawer({
                       atualizarCampo('telefone', formatarTelefone(e.target.value))
                     }
                     placeholder="(11) 99999-9999"
-                    className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15 ${
+                    className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-accent/15 ${
                       tentouEnviar && erros.telefone
                         ? 'border-[#991B1B]'
-                        : 'border-[#D9D2C7] focus:border-[#7A1F2B]'
+                        : 'border-[#D9D2C7] focus:border-accent'
                     }`}
                   />
                   {tentouEnviar && erros.telefone && (
@@ -500,10 +505,10 @@ export function CartDrawer({
                         value={checkout.rua}
                         onChange={(e) => atualizarCampo('rua', e.target.value)}
                         placeholder="Ex.: Rua das Flores"
-                        className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15 ${
+                        className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-accent/15 ${
                           tentouEnviar && erros.rua
                             ? 'border-[#991B1B]'
-                            : 'border-[#D9D2C7] focus:border-[#7A1F2B]'
+                            : 'border-[#D9D2C7] focus:border-accent'
                         }`}
                       />
                       {tentouEnviar && erros.rua && (
@@ -526,10 +531,10 @@ export function CartDrawer({
                         value={checkout.numero}
                         onChange={(e) => atualizarCampo('numero', e.target.value)}
                         placeholder="120"
-                        className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15 ${
+                        className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-accent/15 ${
                           tentouEnviar && erros.numero
                             ? 'border-[#991B1B]'
-                            : 'border-[#D9D2C7] focus:border-[#7A1F2B]'
+                            : 'border-[#D9D2C7] focus:border-accent'
                         }`}
                       />
                       {tentouEnviar && erros.numero && (
@@ -553,10 +558,10 @@ export function CartDrawer({
                       value={checkout.bairro}
                       onChange={(e) => atualizarCampo('bairro', e.target.value)}
                       placeholder="Ex.: Centro"
-                      className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15 ${
+                      className={`min-h-[46px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:outline-none focus:ring-2 focus:ring-accent/15 ${
                         tentouEnviar && erros.bairro
                           ? 'border-[#991B1B]'
-                          : 'border-[#D9D2C7] focus:border-[#7A1F2B]'
+                          : 'border-[#D9D2C7] focus:border-accent'
                       }`}
                     />
                     {tentouEnviar && erros.bairro && (
@@ -579,7 +584,7 @@ export function CartDrawer({
                       value={checkout.complemento}
                       onChange={(e) => atualizarCampo('complemento', e.target.value)}
                       placeholder="Ex.: Apto 42, próximo à praça"
-                      className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:border-[#7A1F2B] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15"
+                      className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm text-[#1C1816] placeholder:text-[#82776F] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
                     />
                   </div>
                 </div>
@@ -592,7 +597,9 @@ export function CartDrawer({
                     Forma de pagamento
                   </p>
                   <p className="text-xs text-[#6B615A]">
-                    Nenhum pagamento é processado neste site demonstrativo.
+                    {RESTAURANTE_CONFIG.demonstrativo
+                      ? 'Nenhum pagamento é processado neste site demonstrativo.'
+                      : 'Nenhum pagamento é processado neste site — combine na confirmação.'}
                   </p>
                 </div>
 
@@ -607,14 +614,14 @@ export function CartDrawer({
                         onClick={() => atualizarCampo('pagamento', opcao.id)}
                         className={`flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                           selecionado
-                            ? 'border-[#7A1F2B] bg-[#FBF6F6]'
+                            ? 'border-accent bg-[#FBF6F6]'
                             : 'border-[#E5E0D8] bg-white hover:border-[#CFC7BB]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <Icone
                             className={`h-5 w-5 shrink-0 ${
-                              selecionado ? 'text-[#7A1F2B]' : 'text-[#5C534E]'
+                              selecionado ? 'text-accent' : 'text-[#5C534E]'
                             }`}
                           />
                           <div>
@@ -630,7 +637,7 @@ export function CartDrawer({
                           aria-hidden="true"
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                             selecionado
-                              ? 'border-[#7A1F2B] bg-[#7A1F2B] text-white'
+                              ? 'border-accent bg-accent text-white'
                               : 'border-[#B9B0A4]'
                           }`}
                         >
@@ -643,7 +650,7 @@ export function CartDrawer({
 
                 {checkout.pagamento === 'pix' && (
                   <p className="rounded-lg bg-[#F1EFEA] px-3 py-2 text-xs text-[#4F4742]">
-                    Chave Pix demonstrativa: {RESTAURANTE_CONFIG.chavePixExemplo}
+                    {RESTAURANTE_CONFIG.demonstrativo ? 'Chave Pix demonstrativa' : 'Pix'}: {RESTAURANTE_CONFIG.chavePixExemplo}
                   </p>
                 )}
 
@@ -661,7 +668,7 @@ export function CartDrawer({
                       value={checkout.trocoPara}
                       onChange={(e) => atualizarCampo('trocoPara', e.target.value)}
                       placeholder="Ex.: R$ 100,00"
-                      className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:border-[#7A1F2B] focus:outline-none focus:ring-2 focus:ring-[#7A1F2B]/15"
+                      className="min-h-[46px] w-full rounded-lg border border-[#D9D2C7] bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#1C1816] placeholder:text-[#82776F] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
                     />
                   </div>
                 )}
@@ -680,11 +687,15 @@ export function CartDrawer({
                 <div className="flex justify-between text-[#5C534E]">
                   <span>
                     {checkout.tipoEntrega === 'entrega'
-                      ? 'Taxa de entrega (exemplo)'
+                      ? RESTAURANTE_CONFIG.demonstrativo
+                        ? 'Taxa de entrega (exemplo)'
+                        : 'Taxa de entrega (a combinar)'
                       : 'Retirada no balcão'}
                   </span>
                   <span className="tabular-nums text-[#1C1816]">
-                    {formatarMoeda(resumo.taxaEntrega)}
+                    {checkout.tipoEntrega === 'entrega' && !RESTAURANTE_CONFIG.demonstrativo
+                      ? 'a combinar'
+                      : formatarMoeda(resumo.taxaEntrega)}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-[#ECE7DF] pt-2 text-base font-bold text-[#1C1816]">
@@ -707,7 +718,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={() => setTentouEnviar(true)}
-                  className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7A1F2B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#621721] sm:text-base"
+                  className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:text-base"
                 >
                   <MessageCircle className="h-5 w-5 shrink-0" />
                   <span>Revisar campos e enviar</span>

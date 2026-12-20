@@ -15,7 +15,7 @@ interface Cartao {
   premio_disponivel: boolean;
 }
 
-export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; nomeLoja: string; corPasse?: string }) {
+export function CartaoFidelidade({ slug, nomeLoja, corPasse, demonstrativa = true, premio, meta }: { slug: string; nomeLoja: string; corPasse?: string; demonstrativa?: boolean; premio?: string; meta?: number }) {
   const storageKey = `fidelidade-cartao-${slug}`;
   const [cartao, setCartao] = useState<Cartao | null>(null);
   const [nome, setNome] = useState('');
@@ -65,8 +65,8 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
           loja_nome: nomeLoja,
           nome: nome.trim(),
           whatsapp: whatsapp.replace(/\D/g, ''),
-          meta: 8,
-          premio: 'Prêmio da casa na 8ª visita',
+          meta: meta ?? 8,
+          premio: premio ?? 'Prêmio da casa na 8ª visita',
         }),
       });
       const d = await r.json();
@@ -119,6 +119,7 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
           Sem baixar aplicativo: seu cartão fica aqui e o QR é seu código na loja.
         </p>
 
+        {demonstrativa && (
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-accent/40 bg-surface/70 px-4 py-3.5" role="note" aria-label="Aviso de demonstração">
           <span className="mt-0.5 shrink-0 rounded-full bg-accent px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white">Demonstração</span>
           <p className="text-[13px] leading-[1.55] text-ink-muted">
@@ -126,6 +127,12 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
             Nome, cores, selos e prêmio são de exemplo e serão trocados pelos da sua loja.
           </p>
         </div>
+        )}
+        {!demonstrativa && premio && (
+          <p className="mt-5 rounded-2xl border border-accent/40 bg-surface/70 px-4 py-3.5 text-[13px] leading-[1.55] text-ink-muted">
+            Prêmio ao completar {meta ?? 8} selos: <strong className="text-ink">{premio}</strong>
+          </p>
+        )}
 
         {!cartao ? (
           <form onSubmit={criar} className="mt-8 space-y-4">
