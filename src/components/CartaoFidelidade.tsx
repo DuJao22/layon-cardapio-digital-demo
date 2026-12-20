@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BadgeCheck, Gift, Stamp, Wallet } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Gift, Smartphone, Stamp, Wallet } from 'lucide-react';
 
 // Trocar pela URL do Render no deploy (ex.: https://layon-fidelidade-api.onrender.com)
 const FIDELIDADE_API =
@@ -22,10 +22,28 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
   const [whatsapp, setWhatsapp] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [avisoWallet, setAvisoWallet] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [promptInstalar, setPromptInstalar] = useState<any>(null);
+  const [instalado, setInstalado] = useState(false);
 
   useEffect(() => {
     document.title = `Cartão fidelidade — ${nomeLoja}`;
+    localStorage.setItem('fidelidade-ultimo-cartao', slug);
+    if ((import.meta as any).env?.PROD && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    setInstalado(window.matchMedia('(display-mode: standalone)').matches);
+    const aoPoderInstalar = (e: any) => { e.preventDefault(); setPromptInstalar(e); };
+    const aoInstalar = () => { setInstalado(true); setPromptInstalar(null); setAviso('Pronto! Seu cartão ficou na tela inicial.'); };
+    window.addEventListener('beforeinstallprompt', aoPoderInstalar);
+    window.addEventListener('appinstalled', aoInstalar);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', aoPoderInstalar);
+      window.removeEventListener('appinstalled', aoInstalar);
+    };
+  }, [slug]);
+
+  useEffect(() => {
     const codigo = localStorage.getItem(storageKey);
     if (!codigo) return;
     fetch(`${FIDELIDADE_API}/api/cartoes/${codigo}`)
@@ -62,14 +80,30 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
     }
   }
 
-  async function adicionarCarteira() {
+  async function adicionarTelaInicial() {
+    if (instalado) { setAviso('Seu cartão já está na tela inicial deste celular.'); return; }
+    if (promptInstalar) {
+      promptInstalar.prompt();
+      const escolha = await promptInstalar.userChoice.catch(() => null);
+      if (escolha?.outcome === 'accepted') setInstalado(true);
+      setPromptInstalar(null);
+      return;
+    }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    setAviso(ios
+      ? 'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+      : 'No menu do navegador (⋮), toque em "Adicionar à tela inicial" / "Instalar app".');
+  }
+
+  async function adicionarGoogleWallet() {
     if (!cartao) return;
     try {
-      const r = await fetch(`${FIDELIDADE_API}/api/cartoes/${cartao.codigo}/wallet`);
-      const d = await r.json();
-      setAvisoWallet(d.mensagem);
+      const r = await fetch(`${FIDELIDADE_API}/api/cartoes/${cartao.codigo}/wallet/google`);
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.save_url) { window.location.href = d.save_url; return; }
+      setAviso('Google Wallet em ativação. Por enquanto, adicione o cartão à tela inicial.');
     } catch {
-      setAvisoWallet('Não consegui verificar a carteira agora. Seu cartão web segue valendo.');
+      setAviso('Não consegui verificar agora. Seu cartão segue valendo pelo QR.');
     }
   }
 
@@ -84,6 +118,14 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
           Junte selos a cada visita na {nomeLoja} e ganhe o prêmio na última.
           Sem baixar aplicativo: seu cartão fica aqui e o QR é seu código na loja.
         </p>
+
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-accent/40 bg-surface/70 px-4 py-3.5" role="note" aria-label="Aviso de demonstração">
+          <span className="mt-0.5 shrink-0 rounded-full bg-accent px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white">Demonstração</span>
+          <p className="text-[13px] leading-[1.55] text-ink-muted">
+            Esta é uma conta de demonstração montada pela Layon Dev para você ver como ficaria a sua.
+            Nome, cores, selos e prêmio são de exemplo e serão trocados pelos da sua loja.
+          </p>
+        </div>
 
         {!cartao ? (
           <form onSubmit={criar} className="mt-8 space-y-4">
@@ -120,7 +162,7 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-2xl uppercase leading-none">{cartao.loja_nome}</p>
-                  <p className="text-[11px] font-semibold tracking-[0.22em] uppercase opacity-80 mt-2">Clube fidelidade</p>
+                  <p className="text-[11px] font-semibold tracking-[0.22em] uppercase opacity-80 mt-2">Clube fidelidade <span className="ml-1 rounded-full border border-white/60 px-2 py-0.5 text-[9px] font-black tracking-[0.14em]">Demo</span></p>
                 </div>
                 <Stamp size={26} />
               </div>
@@ -158,18 +200,22 @@ export function CartaoFidelidade({ slug, nomeLoja, corPasse }: { slug: string; n
               </div>
             </div>
 
-            <button
-              onClick={adicionarCarteira}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface py-4 font-bold uppercase tracking-wide text-[14px]"
+                        <button
+              onClick={adicionarTelaInicial}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-4 font-bold uppercase tracking-wide text-[14px] text-[var(--color-on-accent,#fff)]"
             >
-              <Wallet size={18} /> Adicionar à carteira do celular
+              <Smartphone size={18} /> {instalado ? 'Cartão na tela inicial ✓' : 'Adicionar à tela inicial'}
             </button>
-            {avisoWallet && (
-              <p className="mt-4 rounded-2xl border border-line bg-surface/70 p-4 text-[13px] leading-[1.6] text-ink-muted">
-                {avisoWallet}
-              </p>
+            <button
+              onClick={adicionarGoogleWallet}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface py-4 font-bold uppercase tracking-wide text-[14px]"
+            >
+              <Wallet size={18} /> Adicionar ao Google Wallet
+            </button>
+            {aviso && (
+              <p className="mt-4 text-center text-[13px] leading-[1.6] text-ink-muted">{aviso}</p>
             )}
-            <p className="mt-5 text-center text-[12px] text-ink-subtle">
+<p className="mt-5 text-center text-[12px] text-ink-subtle">
               Na loja, mostre o QR para carimbar sua compra.
             </p>
           </>
