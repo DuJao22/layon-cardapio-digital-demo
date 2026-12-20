@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Paleta gastronômica refinada: pedra neutra, espresso profundo e vinho/bordeaux */
+  --color-espresso: #171311;
+  --color-espresso-soft: #231D1A;
+  --color-canvas: #F9F8F6;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1EFEA;
+  --color-ink: #1C1816;
+  --color-ink-muted: #5C534E;
+  --color-line: #E5E0D8;
+  --color-accent: #7A1F2B;
+  --color-accent-hover: #621721;
+  --color-amber-warm: #B87B35;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Utilitário para esconder barra de rolagem nas abas horizontais mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animações leves baseadas apenas em transform e opacity */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-overlay-fade {
+  animation: overlayFade 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-slide,
+  .animate-drawer-in,
+  .animate-sheet-up,
+  .animate-overlay-fade {
+    animation: none !important;
+  }
+}
