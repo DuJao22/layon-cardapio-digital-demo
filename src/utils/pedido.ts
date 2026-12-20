@@ -5,7 +5,7 @@ import {
   RESTAURANTE_CONFIG,
   TAXA_ENTREGA,
   TipoEntrega,
-  WHATSAPP_NUMERO,
+  WHATSAPP_ATUAL,
 } from '../data/cardapio';
 
 const formatadorBRL = new Intl.NumberFormat('pt-BR', {
@@ -160,5 +160,5 @@ export function montarMensagemWhatsApp(
 }
 
 export function gerarUrlWhatsApp(mensagem: string): string {
-  return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+  return `https://wa.me/${WHATSAPP_ATUAL}?text=${encodeURIComponent(mensagem)}`;
 }
