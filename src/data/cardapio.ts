@@ -67,7 +67,9 @@ const RESTAURANTE_BASE = {
   creditoRodape: 'demonstração Layon Dev',
   avisoRodape:
     'Este site é uma demonstração de cardápio digital. Restaurante fictício, itens, descrições, preços, horários e contato de WhatsApp são apenas exemplos ilustrativos.',
-} as const;
+  /** false só na loja real (self-service): some todo texto de exemplo */
+  demonstrativo: true,
+};
 
 // ----------------------------------------------------------------------------
 // 2. TIPOS DE DADOS
@@ -755,9 +757,42 @@ export const RESTAURANTE_CONFIG = {
   nome: RESTAURANTE_ATUAL?.nome ?? RESTAURANTE_BASE.nome,
 };
 
-export const TAXA_ENTREGA = RESTAURANTE_ATUAL?.taxaEntrega ?? TAXA_ENTREGA_BASE;
+export let TAXA_ENTREGA = RESTAURANTE_ATUAL?.taxaEntrega ?? TAXA_ENTREGA_BASE;
 
-export const WHATSAPP_ATUAL = RESTAURANTE_ATUAL?.whatsapp ?? WHATSAPP_NUMERO;
+export let WHATSAPP_ATUAL = RESTAURANTE_ATUAL?.whatsapp ?? WHATSAPP_NUMERO;
 
 export const ITENS_CARDAPIO: ItemCardapio[] =
   RESTAURANTE_ATUAL?.itens ?? ITENS_BASE;
+
+/**
+ * LOJA DINÂMICA (self-service): os componentes leem as constantes de módulo
+ * acima, então a loja real é aplicada mutando config/itens/slides antes de
+ * renderizar o mesmo template. Taxa de entrega não vem da API: fica 0 e a UI
+ * mostra "a combinar" (nunca inventa valor). Pix/horário/endereço fictícios
+ * são trocados por textos honestos de "confirmar com a casa".
+ */
+export function aplicarRestauranteDinamico(dados: {
+  nome: string;
+  cidade: string;
+  whatsapp: string;
+  itens: ItemCardapio[];
+  slides: SlideHero[];
+}): void {
+  RESTAURANTE_CONFIG.nome = dados.nome;
+  RESTAURANTE_CONFIG.subtitulo = dados.cidade;
+  RESTAURANTE_CONFIG.tagline = 'Cardápio digital da casa, com pedido direto no WhatsApp.';
+  RESTAURANTE_CONFIG.aberto = true;
+  RESTAURANTE_CONFIG.statusTexto = 'Peça pelo WhatsApp';
+  RESTAURANTE_CONFIG.tempoEstimado = 'tempo confirmado no WhatsApp';
+  RESTAURANTE_CONFIG.horarioExemplo = 'Horário: confirme com a casa no WhatsApp';
+  RESTAURANTE_CONFIG.enderecoExemplo = dados.cidade;
+  RESTAURANTE_CONFIG.chavePixExemplo = 'combinar com a casa na confirmação do pedido';
+  RESTAURANTE_CONFIG.creditoRodape = 'cardápio Layon Dev';
+  RESTAURANTE_CONFIG.avisoRodape =
+    'Cardápio digital da casa: monte o pedido aqui e finalize no WhatsApp. Pagamento, taxa e prazo de entrega são confirmados pela casa na conversa.';
+  RESTAURANTE_CONFIG.demonstrativo = false;
+  ITENS_CARDAPIO.splice(0, ITENS_CARDAPIO.length, ...dados.itens);
+  SLIDES_HERO.splice(0, SLIDES_HERO.length, ...dados.slides);
+  WHATSAPP_ATUAL = dados.whatsapp;
+  TAXA_ENTREGA = 0;
+}
