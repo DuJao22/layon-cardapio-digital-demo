@@ -6,6 +6,8 @@ import { RESTAURANTES } from '../data/cardapio';
    marquee #27531, CTA #19355; código barrado pela cota gratuita do dia)
    + códigos já baixados #43000/#46635. Implementação própria. */
 
+const CHECKOUT_KIWIFY = 'https://pay.kiwify.com.br/v9oeSLZ'; // Loja Digital + Cartão Fidelidade — R$ 100 único (primeiros 30 sem mensalidade)
+
 const BENEFICIOS = [
   { icon: UtensilsCrossed, titulo: 'Sua hamburgueria aberta 24h no celular', texto: 'Nome, cores e lanches da sua casa num link só seu. O cliente vê o cardápio a qualquer hora, monta o pedido com adicionais e carrinho — sem depender de foto solta no Instagram.', grande: true },
   { icon: MessageCircle, titulo: 'Pedido organizado, sem bagunça', texto: 'O pedido cai montado no seu WhatsApp: item, adicional, entrega ou retirada. Acaba a troca de dez mensagens que faz o cliente desistir e pedir no concorrente.', grande: false },
@@ -66,8 +68,11 @@ export function IntroPortfolio() {
             no seu WhatsApp e cartão fidelidade que chama o cliente de volta.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#demonstracoes" className="intro-cta inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-black">
-              Ver demonstrações <ArrowRight size={17} />
+            <a href={CHECKOUT_KIWIFY} target="_blank" rel="noreferrer" className="intro-cta inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-black">
+              Garantir a minha por R$ 100 <ArrowRight size={17} />
+            </a>
+            <a href="#demonstracoes" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
+              Ver demonstrações
             </a>
             <p className="inline-flex items-center gap-2 text-[14px] font-bold">
               <BadgePercent size={18} className="text-[#ffb25e]" />
@@ -92,14 +97,14 @@ export function IntroPortfolio() {
 
 
       {/* FULL BANNER de campanha */}
-      <a href="#demonstracoes" className="fullbanner group relative block overflow-hidden" aria-label="Primeiros 30 clientes: Cardápio + Cartão Fidelidade por R$ 100 único, sem mensalidade — ver demonstrações">
+      <a href={CHECKOUT_KIWIFY} target="_blank" rel="noreferrer" className="fullbanner group relative block overflow-hidden" aria-label="Primeiros 30 clientes: Cardápio + Cartão Fidelidade por R$ 100 único, sem mensalidade — garantir no checkout">
         <div className="fullbanner-bg" aria-hidden />
         <div className="relative px-5 sm:px-8 pt-9 pb-7 text-center">
           <span className="fullbanner-selo">Só para os primeiros 30</span>
           <p className="font-display uppercase leading-[0.92] mt-4 text-[11vw] sm:text-[76px]">Sem mensalidade<br /><span className="fullbanner-contorno">para os primeiros 30</span></p>
           <p className="mt-4 text-[16px] sm:text-[19px] font-bold">Cardápio + Cartão Fidelidade por <span className="fullbanner-preco">R$ 100</span> — pagamento único</p>
           <p className="mt-2 text-[14px] font-semibold opacity-95">Depois dos 30 primeiros, entra mensalidade de R$ 29,90/mês. Quem entra agora, não paga.</p>
-          <p className="mt-2 text-[13px] font-extrabold uppercase tracking-[0.18em] opacity-90">Toque para ver as demonstrações <ArrowRight size={15} className="inline transition-transform group-hover:translate-x-1" /></p>
+          <p className="mt-2 text-[13px] font-extrabold uppercase tracking-[0.18em] opacity-90">Toque para garantir a sua por R$ 100 <ArrowRight size={15} className="inline transition-transform group-hover:translate-x-1" /></p>
         </div>
         <div className="fullbanner-fileiras" aria-hidden>
           <div className="fullbanner-track">
@@ -128,6 +133,9 @@ export function IntroPortfolio() {
             <Flame size={26} />
             <h2 className="font-display text-[24px] mt-4 leading-tight">Sistema completo, montado para você</h2>
             <p className="text-[14px] leading-[1.65] mt-2 font-medium">Cardápio + cartão fidelidade prontos com a cara da sua casa, sem você precisar entender de tecnologia. Para os primeiros 30: <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade de R$ 29,90/mês.</p>
+            <a href={CHECKOUT_KIWIFY} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-[13px] font-extrabold uppercase tracking-wide text-white">
+              Garantir por R$ 100 <ArrowRight size={15} />
+            </a>
           </article>
         </div>
       </section>
@@ -157,10 +165,16 @@ export function IntroPortfolio() {
         <div className="intro-cta-final relative mx-auto max-w-[980px] overflow-hidden rounded-[32px] px-6 py-12 text-center">
           <h2 className="font-display text-[40px] sm:text-[58px] leading-[1.0]">Garanta a sua<br />entre os 30</h2>
           <p className="mt-4 text-[15px] text-white/90">Os primeiros 30 pagam só <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade de R$ 29,90/mês. Comente <strong>BURGER</strong> no Instagram ou chame no Direct do <strong>@layon.dev</strong>.</p>
-          <a href="https://www.instagram.com/layon.dev" target="_blank" rel="noreferrer"
-             className="mt-7 inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
-            <MessageCircle size={17} /> Chamar no Direct
-          </a>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a href={CHECKOUT_KIWIFY} target="_blank" rel="noreferrer"
+               className="inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
+              Garantir entre os 30 — R$ 100 <ArrowRight size={17} />
+            </a>
+            <a href="https://www.instagram.com/layon.dev" target="_blank" rel="noreferrer"
+               className="inline-flex items-center gap-2 rounded-full border border-white/40 px-7 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
+              <MessageCircle size={17} /> Chamar no Direct
+            </a>
+          </div>
         </div>
         <p className="mx-auto max-w-[980px] mt-8 text-center text-[12px] text-[#a79a8c]">
           Layon Dev · Contagem/MG · Demonstrações com dados de exemplo — a sua hamburgueria entra com nome, cores e cardápio reais.
