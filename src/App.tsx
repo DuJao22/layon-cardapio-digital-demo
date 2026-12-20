@@ -17,6 +17,7 @@ import { ItemDetailModal } from './components/ItemDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { MobileCartBar } from './components/MobileCartBar';
 import { Footer } from './components/Footer';
+import { CartaoFidelidade } from './components/CartaoFidelidade';
 
 const STORAGE_KEY = `cardapio-carrinho-${RESTAURANTE_ATUAL?.slug ?? 'global'}-v1`;
 
@@ -63,8 +64,11 @@ if (RESTAURANTE_ATUAL?.tema) {
   r.setProperty('--color-canvas', RESTAURANTE_ATUAL.tema.canvas);
 }
 
+const ROTA_CARTAO = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[1] === 'cartao';
+
 export default function App() {
   if (!RESTAURANTE_ATUAL) return <PaginaGlobal />;
+  if (ROTA_CARTAO) return <CartaoFidelidade slug={RESTAURANTE_ATUAL.slug} nomeLoja={RESTAURANTE_ATUAL.nome} />;
   const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinho[]>(
     carregarCarrinhoSalvo
   );
@@ -174,6 +178,15 @@ export default function App() {
 
       <main className={`flex-1 ${temBarraMobile ? 'pb-20 md:pb-0' : ''}`}>
         <HeroCarousel aoVerItem={abrirItemPorId} />
+        <a href={`/${RESTAURANTE_ATUAL.slug}/cartao`} className="block px-4 py-4 sm:px-6">
+          <span className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-5">
+            <span>
+              <span className="block text-lg font-semibold">Cartão fidelidade</span>
+              <span className="text-[13px] text-ink-muted">Junte selos a cada visita e ganhe o prêmio na 8ª. Sem baixar aplicativo.</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-[13px] font-bold uppercase text-white">Entrar</span>
+          </span>
+        </a>
 
         <MenuSection
           categoriaAtiva={categoriaAtiva}
