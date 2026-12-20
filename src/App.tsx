@@ -18,6 +18,11 @@ import { CartDrawer } from './components/CartDrawer';
 import { MobileCartBar } from './components/MobileCartBar';
 import { Footer } from './components/Footer';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
+// App instalado (tela inicial): abre direto no cartão da última loja visitada.
+if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
+  const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
+  if (ultimo) window.location.replace(`/${ultimo}/cartao`);
+}
 
 const STORAGE_KEY = `cardapio-carrinho-${RESTAURANTE_ATUAL?.slug ?? 'global'}-v1`;
 
@@ -175,6 +180,13 @@ export default function App() {
         quantidadeItens={resumo.quantidadeTotal}
         aoAbrirCarrinho={() => setCarrinhoAberto(true)}
       />
+
+      <div className="border-b border-line bg-surface px-4 py-2.5 text-center" role="note" aria-label="Aviso de demonstração">
+        <p className="mx-auto max-w-[1100px] text-[12px] leading-[1.5] text-ink-muted">
+          <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-white">Demonstração</span>
+          Restaurante de exemplo montado pela Layon Dev para você ver como ficaria o seu — nome, cores, cardápio e preços serão trocados pelos do seu restaurante.
+        </p>
+      </div>
 
       <main className={`flex-1 ${temBarraMobile ? 'pb-20 md:pb-0' : ''}`}>
         <HeroCarousel aoVerItem={abrirItemPorId} />
