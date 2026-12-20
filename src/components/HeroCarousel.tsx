@@ -115,7 +115,7 @@ export function HeroCarousel({ aoVerItem }: HeroCarouselProps) {
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <a
                   href="#cardapio"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#7A1F2B] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#621721] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B27A] sm:text-base"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B27A] sm:text-base"
                 >
                   <span>Ver cardápio</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -192,6 +192,35 @@ export function HeroCarousel({ aoVerItem }: HeroCarouselProps) {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Miniaturas sincronizadas com o carrossel principal
+            (técnica do Hero Section 41, 21st.dev: carrosséis em sync,
+            gradientes nas bordas e destaque na cor da marca) */}
+        <div className="relative z-10 border-t border-white/10 bg-[#14100E]/85 backdrop-blur-sm">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#14100E] to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#14100E] to-transparent" />
+          <div className="no-scrollbar mx-auto flex max-w-6xl gap-3 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8" role="tablist" aria-label="Pratos em destaque">
+            {SLIDES_HERO.map((slide, idx) => {
+              const ativo = idx === indiceAtual;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={ativo}
+                  aria-label={`Ver ${slide.titulo}`}
+                  onClick={() => setIndiceAtual(idx)}
+                  className={`group relative h-[68px] w-[92px] shrink-0 cursor-pointer overflow-hidden rounded-xl transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    ativo ? 'ring-2 ring-accent scale-[1.03]' : 'opacity-55 hover:opacity-90'
+                  }`}
+                >
+                  <img src={slide.imagem} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                  <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-1 bg-accent transition-transform duration-300 ${ativo ? 'scale-x-100' : 'scale-x-0'}`} />
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
