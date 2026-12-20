@@ -6,8 +6,8 @@ import {
   ITENS_CARDAPIO,
   ItemCardapio,
   ItemCarrinho,
-  RESTAURANTES,
   RESTAURANTE_ATUAL,
+  aplicarRestauranteDinamico,
 } from './data/cardapio';
 import { calcularResumoCarrinho, gerarChaveCarrinho } from './utils/pedido';
 import { Header } from './components/Header';
@@ -19,17 +19,41 @@ import { MobileCartBar } from './components/MobileCartBar';
 import { Footer } from './components/Footer';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
 import { IntroPortfolio } from './components/IntroPortfolio';
+import {
+  AtivarLoja,
+  ErroApi,
+  LojaIndisponivel,
+  PainelLojista,
+  TelaCarregandoLoja,
+  buscarLojaDinamica,
+} from './components/SelfService';
+import { mapearRestauranteDinamico } from './data/loja-dinamica';
 // App instalado (tela inicial): abre direto no cartão da última loja visitada.
 if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
   const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
   if (ultimo) window.location.replace(`/${ultimo}/cartao`);
 }
 
-const STORAGE_KEY = `cardapio-carrinho-${RESTAURANTE_ATUAL?.slug ?? 'global'}-v1`;
+const PARTES = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/');
+const SLUG = (PARTES[0] ?? '').toLowerCase();
+const ROTA_CARTAO = PARTES[1] === 'cartao';
 
-function carregarCarrinhoSalvo(): ItemCarrinho[] {
+interface InfoRestaurante {
+  slug: string;
+  nome: string;
+  demonstrativo: boolean;
+  premio?: string;
+  metaSelos?: number;
+  tema?: { accent: string; accentHover: string; canvas: string };
+}
+
+function chaveCarrinho(slug: string): string {
+  return `cardapio-carrinho-${slug || 'global'}-v1`;
+}
+
+function carregarCarrinhoSalvo(slug: string): ItemCarrinho[] {
   try {
-    const bruto = localStorage.getItem(STORAGE_KEY);
+    const bruto = localStorage.getItem(chaveCarrinho(slug));
     if (!bruto) return [];
     const parsed = JSON.parse(bruto);
     return Array.isArray(parsed) ? parsed : [];
@@ -38,24 +62,119 @@ function carregarCarrinhoSalvo(): ItemCarrinho[] {
   }
 }
 
-function PaginaGlobal() {
-  return <IntroPortfolio />;
+/** Aplica a cor da marca (demo estática ou loja dinâmica) nas variáveis do tema. */
+function useTemaCardapio(tema?: { accent: string; accentHover: string; canvas: string }) {
+  useEffect(() => {
+    if (!tema) return;
+    const r = document.documentElement.style;
+    r.setProperty('--color-accent', tema.accent);
+    r.setProperty('--color-accent-hover', tema.accentHover);
+    r.setProperty('--color-canvas', tema.canvas);
+    return () => {
+      r.removeProperty('--color-accent');
+      r.removeProperty('--color-accent-hover');
+      r.removeProperty('--color-canvas');
+    };
+  }, [tema]);
 }
 
-if (RESTAURANTE_ATUAL?.tema) {
-  const r = document.documentElement.style;
-  r.setProperty('--color-accent', RESTAURANTE_ATUAL.tema.accent);
-  r.setProperty('--color-accent-hover', RESTAURANTE_ATUAL.tema.accentHover);
-  r.setProperty('--color-canvas', RESTAURANTE_ATUAL.tema.canvas);
+function escurecer(hex: string, fator = 0.82): string {
+  const h = hex.replace('#', '');
+  if (h.length !== 6) return hex;
+  const canais = [0, 2, 4].map((i) =>
+    Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * fator))),
+  );
+  return `#${canais.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-const ROTA_CARTAO = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[1] === 'cartao';
+function PaginaCartao({ info }: { info: InfoRestaurante }) {
+  useTemaCardapio(info.tema);
+  return (
+    <CartaoFidelidade
+      slug={info.slug}
+      nomeLoja={info.nome}
+      corPasse={info.tema?.accent}
+      demonstrativa={info.demonstrativo}
+      premio={info.premio}
+      meta={info.metaSelos}
+    />
+  );
+}
+
+/**
+ * Slug fora do registro estático: tenta a loja dinâmica (self-service) e
+ * aplica nome/itens/WhatsApp nas constantes de módulo que os componentes
+ * leem (ver aplicarRestauranteDinamico). 404/nicho de outro app =
+ * "loja indisponível", sem cair na intro em silêncio.
+ */
+function RestauranteDinamicoPagina({ slug, cartao }: { slug: string; cartao: boolean }) {
+  const [info, setInfo] = useState<InfoRestaurante | null>(null);
+  const [falha, setFalha] = useState<'indisponivel' | 'rede' | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    buscarLojaDinamica(slug)
+      .then((api) => {
+        if (!vivo) return;
+        if (api.nicho !== 'hamburgueria') {
+          setFalha('indisponivel');
+          return;
+        }
+        const { itens, slides } = mapearRestauranteDinamico(api);
+        aplicarRestauranteDinamico({
+          nome: api.nome,
+          cidade: api.cidade,
+          whatsapp: api.whatsapp,
+          itens,
+          slides,
+        });
+        const accent = api.cor_accent || api.cor || '#B32211';
+        setInfo({
+          slug: api.slug,
+          nome: api.nome,
+          demonstrativo: false,
+          premio: api.premio,
+          metaSelos: api.meta_selos ?? api.meta ?? 8,
+          tema: { accent, accentHover: escurecer(accent), canvas: api.cor_canvas || '#F9F8F6' },
+        });
+      })
+      .catch((err) => {
+        if (!vivo) return;
+        setFalha(err instanceof ErroApi && err.status === 404 ? 'indisponivel' : 'rede');
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [slug]);
+
+  if (falha) return <LojaIndisponivel slug={slug} erroRede={falha === 'rede'} />;
+  if (!info) return <TelaCarregandoLoja texto="Carregando o cardápio…" />;
+  return cartao ? <PaginaCartao info={info} /> : <PaginaRestaurante info={info} />;
+}
 
 export default function App() {
-  if (!RESTAURANTE_ATUAL) return <PaginaGlobal />;
-  if (ROTA_CARTAO) return <CartaoFidelidade slug={RESTAURANTE_ATUAL.slug} nomeLoja={RESTAURANTE_ATUAL.nome} />;
+  if (!SLUG) return <IntroPortfolio />;
+  if (SLUG === 'ativar') {
+    const token = PARTES[1] ?? '';
+    return token ? <AtivarLoja token={token} /> : <LojaIndisponivel slug="ativar" />;
+  }
+  if (SLUG === 'painel') return <PainelLojista />;
+  if (RESTAURANTE_ATUAL) {
+    const info: InfoRestaurante = {
+      slug: RESTAURANTE_ATUAL.slug,
+      nome: RESTAURANTE_ATUAL.nome,
+      demonstrativo: RESTAURANTE_ATUAL.demonstrativo,
+      tema: RESTAURANTE_ATUAL.tema,
+    };
+    return ROTA_CARTAO ? <PaginaCartao info={info} /> : <PaginaRestaurante info={info} />;
+  }
+  return <RestauranteDinamicoPagina slug={SLUG} cartao={ROTA_CARTAO} />;
+}
+
+function PaginaRestaurante({ info }: { info: InfoRestaurante }) {
+  useTemaCardapio(info.tema);
   const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinho[]>(
-    carregarCarrinhoSalvo
+    () => carregarCarrinhoSalvo(info.slug)
   );
   const [categoriaAtiva, setCategoriaAtiva] = useState<'todos' | CategoriaId>(
     'todos'
@@ -69,11 +188,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(itensCarrinho));
+      localStorage.setItem(chaveCarrinho(info.slug), JSON.stringify(itensCarrinho));
     } catch {
       // Ignora erro caso armazenamento local esteja indisponível
     }
-  }, [itensCarrinho]);
+  }, [itensCarrinho, info.slug]);
 
   const mostrarAviso = useCallback((texto: string) => {
     setAvisoToast(texto);
@@ -161,20 +280,22 @@ export default function App() {
         aoAbrirCarrinho={() => setCarrinhoAberto(true)}
       />
 
+      {info.demonstrativo && (
       <div className="border-b border-line bg-surface px-4 py-2.5 text-center" role="note" aria-label="Aviso de demonstração">
         <p className="mx-auto max-w-[1100px] text-[12px] leading-[1.5] text-ink-muted">
           <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-white">Demonstração</span>
           Restaurante de exemplo montado pela Layon Dev para você ver como ficaria o seu — nome, cores, cardápio e preços serão trocados pelos do seu restaurante.
         </p>
       </div>
+      )}
 
       <main className={`flex-1 ${temBarraMobile ? 'pb-20 md:pb-0' : ''}`}>
         <HeroCarousel aoVerItem={abrirItemPorId} />
-        <a href={`/${RESTAURANTE_ATUAL.slug}/cartao`} className="block px-4 py-4 sm:px-6">
+        <a href={`/${info.slug}/cartao`} className="block px-4 py-4 sm:px-6">
           <span className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-5">
             <span>
               <span className="block text-lg font-semibold">Cartão fidelidade</span>
-              <span className="text-[13px] text-ink-muted">Junte selos a cada visita e ganhe o prêmio na 8ª. Sem baixar aplicativo.</span>
+              <span className="text-[13px] text-ink-muted">{info.demonstrativo ? 'Junte selos a cada visita e ganhe o prêmio na 8ª. Sem baixar aplicativo.' : `Junte ${info.metaSelos ?? 8} selos e ganhe: ${info.premio ?? 'o prêmio da casa'}. Sem baixar aplicativo.`}</span>
             </span>
             <span className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-[13px] font-bold uppercase text-white">Entrar</span>
           </span>
