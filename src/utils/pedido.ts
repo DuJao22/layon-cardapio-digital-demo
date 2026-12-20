@@ -97,7 +97,9 @@ export function montarMensagemWhatsApp(
   const linhas: string[] = [];
 
   linhas.push(`*PEDIDO — ${RESTAURANTE_CONFIG.nome}*`);
-  linhas.push('_(Demonstração de cardápio digital — valores de exemplo)_');
+  if (RESTAURANTE_CONFIG.demonstrativo) {
+    linhas.push('_(Demonstração de cardápio digital — valores de exemplo)_');
+  }
   linhas.push('');
   linhas.push('*ITENS DO PEDIDO:*');
 
@@ -149,12 +151,17 @@ export function montarMensagemWhatsApp(
 
   linhas.push('');
   linhas.push(`Subtotal: ${formatarMoeda(resumo.subtotal)}`);
-  linhas.push(
-    checkout.tipoEntrega === 'entrega'
-      ? `Taxa de entrega: ${formatarMoeda(resumo.taxaEntrega)}`
-      : 'Taxa de entrega: R$ 0,00 (retirada)'
-  );
-  linhas.push(`*TOTAL: ${formatarMoeda(resumo.total)}*`);
+  if (checkout.tipoEntrega === 'entrega' && !RESTAURANTE_CONFIG.demonstrativo) {
+    linhas.push('Taxa de entrega: a combinar com a casa');
+    linhas.push(`*TOTAL (sem a taxa de entrega): ${formatarMoeda(resumo.total)}*`);
+  } else {
+    linhas.push(
+      checkout.tipoEntrega === 'entrega'
+        ? `Taxa de entrega: ${formatarMoeda(resumo.taxaEntrega)}`
+        : 'Taxa de entrega: R$ 0,00 (retirada)'
+    );
+    linhas.push(`*TOTAL: ${formatarMoeda(resumo.total)}*`);
+  }
 
   return linhas.join('\n');
 }
