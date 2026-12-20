@@ -16,18 +16,43 @@
  * Número fictício no formato internacional sem símbolos (55 + DDD + número).
  * Altere aqui para apontar para um número real ao adaptar o cardápio.
  */
+/**
+ * CARDÁPIO GLOBAL — registro de restaurantes por sublink (slug).
+ * Cada restaurante tem seu sublink: /<slug> (ex.: /sabor-demo).
+ * Restaurante novo: copie um bloco e troque slug, nome, WhatsApp, taxa
+ * e itens pelos reais. Se não fechar, troque todos os itens/identidade
+ * e reuse para outro cliente do mesmo nicho (regra de João, 2026-12-20).
+ * Itens próprios entram em `itens` (mesmo formato de ITENS_BASE).
+ */
+export interface RestauranteRegistro {
+  slug: string;
+  nome: string;
+  cidade: string;
+  descricao: string;
+  whatsapp: string;
+  taxaEntrega: number;
+  demonstrativo: boolean;
+  config?: Partial<typeof RESTAURANTE_BASE>;
+  itens?: ItemCardapio[];
+}
+
+const SLUG_ATUAL =
+  typeof window !== 'undefined'
+    ? window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? ''
+    : '';
+
 export const WHATSAPP_NUMERO = '5511999999999';
 
 /**
  * Taxa fixa de entrega demonstrativa (em reais).
  * Aplicada apenas quando o cliente seleciona a opção "Entrega".
  */
-export const TAXA_ENTREGA = 8.9;
+export const TAXA_ENTREGA_BASE = 8.9;
 
 /**
  * Configurações gerais exibidas no hero, checkout e rodapé.
  */
-export const RESTAURANTE_CONFIG = {
+const RESTAURANTE_BASE = {
   nome: 'SABOR DEMO',
   subtitulo: 'restaurante demonstrativo',
   tagline: 'Cozinha artesanal, fogo alto e clássicos preparados na hora.',
@@ -231,7 +256,7 @@ export const SLIDES_HERO: SlideHero[] = [
 // 6. ITENS DO CARDÁPIO (18 ITENS EM 6 CATEGORIAS)
 // ----------------------------------------------------------------------------
 
-export const ITENS_CARDAPIO: ItemCardapio[] = [
+const ITENS_BASE: ItemCardapio[] = [
   // === ENTRADAS (3) ===
   {
     id: 'ent-bruschetta',
@@ -615,3 +640,33 @@ export const ITENS_CARDAPIO: ItemCardapio[] = [
     ],
   },
 ];
+
+
+export const RESTAURANTES: RestauranteRegistro[] = [
+  {
+    slug: 'sabor-demo',
+    nome: 'SABOR DEMO',
+    cidade: 'Contagem/MG',
+    descricao: 'Cardápio demonstrativo: itens, adicionais e pedido direto no WhatsApp.',
+    whatsapp: '5511999999999',
+    taxaEntrega: 8.9,
+    demonstrativo: true,
+  },
+];
+
+export const RESTAURANTE_ATUAL = RESTAURANTES.find(
+  (r) => r.slug === SLUG_ATUAL.toLowerCase()
+);
+
+export const RESTAURANTE_CONFIG = {
+  ...RESTAURANTE_BASE,
+  ...(RESTAURANTE_ATUAL?.config ?? {}),
+  nome: RESTAURANTE_ATUAL?.nome ?? RESTAURANTE_BASE.nome,
+};
+
+export const TAXA_ENTREGA = RESTAURANTE_ATUAL?.taxaEntrega ?? TAXA_ENTREGA_BASE;
+
+export const WHATSAPP_ATUAL = RESTAURANTE_ATUAL?.whatsapp ?? WHATSAPP_NUMERO;
+
+export const ITENS_CARDAPIO: ItemCardapio[] =
+  RESTAURANTE_ATUAL?.itens ?? ITENS_BASE;
