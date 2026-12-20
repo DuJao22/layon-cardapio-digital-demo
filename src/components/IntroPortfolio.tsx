@@ -98,7 +98,7 @@ export function IntroPortfolio() {
           <span className="fullbanner-selo">Só para os primeiros 30</span>
           <p className="font-display uppercase leading-[0.92] mt-4 text-[11vw] sm:text-[76px]">Sem mensalidade<br /><span className="fullbanner-contorno">para os primeiros 30</span></p>
           <p className="mt-4 text-[16px] sm:text-[19px] font-bold">Cardápio + Cartão Fidelidade por <span className="fullbanner-preco">R$ 100</span> — pagamento único</p>
-          <p className="mt-2 text-[14px] font-semibold opacity-95">Depois dos 30 primeiros, entra mensalidade. Quem entra agora, não paga.</p>
+          <p className="mt-2 text-[14px] font-semibold opacity-95">Depois dos 30 primeiros, entra mensalidade de R$ 29,90/mês. Quem entra agora, não paga.</p>
           <p className="mt-2 text-[13px] font-extrabold uppercase tracking-[0.18em] opacity-90">Toque para ver as demonstrações <ArrowRight size={15} className="inline transition-transform group-hover:translate-x-1" /></p>
         </div>
         <div className="fullbanner-fileiras" aria-hidden>
@@ -127,7 +127,7 @@ export function IntroPortfolio() {
           <article onMouseMove={tilt} onMouseLeave={untilt} className="reveal intro-card card-anim intro-card-preco rounded-3xl p-6 text-black">
             <Flame size={26} />
             <h2 className="font-display text-[24px] mt-4 leading-tight">Sistema completo, montado para você</h2>
-            <p className="text-[14px] leading-[1.65] mt-2 font-medium">Cardápio + cartão fidelidade prontos com a cara da sua casa, sem você precisar entender de tecnologia. Para os primeiros 30: <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade.</p>
+            <p className="text-[14px] leading-[1.65] mt-2 font-medium">Cardápio + cartão fidelidade prontos com a cara da sua casa, sem você precisar entender de tecnologia. Para os primeiros 30: <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade de R$ 29,90/mês.</p>
           </article>
         </div>
       </section>
@@ -156,7 +156,7 @@ export function IntroPortfolio() {
       <section className="px-5 sm:px-8 pb-16">
         <div className="intro-cta-final relative mx-auto max-w-[980px] overflow-hidden rounded-[32px] px-6 py-12 text-center">
           <h2 className="font-display text-[40px] sm:text-[58px] leading-[1.0]">Garanta a sua<br />entre os 30</h2>
-          <p className="mt-4 text-[15px] text-white/90">Os primeiros 30 pagam só <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois, entra mensalidade. Comente <strong>BURGER</strong> no Instagram ou chame no Direct do <strong>@layon.dev</strong>.</p>
+          <p className="mt-4 text-[15px] text-white/90">Os primeiros 30 pagam só <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade de R$ 29,90/mês. Comente <strong>BURGER</strong> no Instagram ou chame no Direct do <strong>@layon.dev</strong>.</p>
           <a href="https://www.instagram.com/layon.dev" target="_blank" rel="noreferrer"
              className="mt-7 inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
             <MessageCircle size={17} /> Chamar no Direct
