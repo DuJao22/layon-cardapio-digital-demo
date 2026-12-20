@@ -56,6 +56,13 @@ function PaginaGlobal() {
   );
 }
 
+if (RESTAURANTE_ATUAL?.tema) {
+  const r = document.documentElement.style;
+  r.setProperty('--color-accent', RESTAURANTE_ATUAL.tema.accent);
+  r.setProperty('--color-accent-hover', RESTAURANTE_ATUAL.tema.accentHover);
+  r.setProperty('--color-canvas', RESTAURANTE_ATUAL.tema.canvas);
+}
+
 export default function App() {
   if (!RESTAURANTE_ATUAL) return <PaginaGlobal />;
   const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinho[]>(
