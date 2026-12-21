@@ -1,10 +1,18 @@
 import { ArrowRight, BadgePercent, Flame, MapPin, MessageCircle, Sparkles, Stamp, UtensilsCrossed } from 'lucide-react';
 import { RESTAURANTES } from '../data/cardapio';
 
-/* Intro/portfólio Layon Dev — técnicas adaptadas de componentes 21st.dev
-   pesquisados em 2026-12-20 (hero cinematográfico #11494, bento #622,
-   marquee #27531, CTA #19355; código barrado pela cota gratuita do dia)
-   + códigos já baixados #43000/#46635. Implementação própria. */
+/* Intro/portfólio Layon Dev — implementação própria.
+   Referência visual: Cinematic Landing Hero (#11494, @jahed,
+   https://21st.dev/@jahed/components/cinematic-landing-hero), código real
+   baixado em 2026-12-20 21h America/Sao_Paulo e salvo em
+   componentes-21st-codigo/11494.json. A página do componente não exibe
+   licença e os termos do 21st.dev proíbem redistribuir/vender conteúdo do
+   marketplace sem autorização, então o código dele NÃO foi copiado para cá:
+   a técnica (hero cinematográfico, mockup 3D, grão de filme, anel de
+   progresso, spotlight no bento) foi reescrita com código próprio.
+   Bento Grid (#622, Kokonut UI): download barrado pela cota gratuita de
+   2026-12-20 (2/dia, reset 21h de 21/12 America/Sao_Paulo); bento mantido
+   com implementação própria, sem código inventado dele. */
 
 const CHECKOUT_KIWIFY = 'https://pay.kiwify.com.br/v9oeSLZ'; // Loja Digital + Cartão Fidelidade — R$ 100 único (primeiros 30 sem mensalidade)
 
@@ -52,7 +60,10 @@ export function IntroPortfolio() {
     <div ref={rootRef} className="intro-root min-h-svh bg-[#120d0b] text-[#faf6f0] overflow-x-clip">
       <header className="relative px-5 pt-14 pb-10 sm:px-8 overflow-hidden">
         <div className="intro-glow" aria-hidden />
-        <div className="relative mx-auto max-w-[980px]">
+        <div className="cine-grid" aria-hidden />
+        <div className="cine-grain" aria-hidden />
+        <div className="relative mx-auto max-w-[980px] grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]">
+          <div>
           <p className="intro-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-bold tracking-[0.22em] uppercase">
             <Sparkles size={13} className="text-[#ffb25e]" /> Layon Dev · Contagem/MG
           </p>
@@ -74,12 +85,37 @@ export function IntroPortfolio() {
             <a href="#demonstracoes" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
               Ver demonstrações
             </a>
-            <p className="inline-flex items-center gap-2 text-[14px] font-bold">
+            <p className="flex w-full flex-wrap items-center gap-2 text-[14px] font-bold">
               <BadgePercent size={18} className="text-[#ffb25e]" />
               Primeiros 30: <span className="intro-preco whitespace-nowrap">R$ 100</span> <span className="whitespace-nowrap">único, sem mensalidade</span>
             </p>
           </div>
           <p className="mt-4 text-[12px] text-[#a79a8c]">Páginas abaixo são demonstrações: nome, cores e cardápio de exemplo, trocados pelos da sua hamburgueria.</p>
+          </div>
+          <div className="cine-phone-wrap" aria-hidden>
+            <div className="cine-phone" onMouseMove={tilt} onMouseLeave={untilt}>
+              <div className="cine-notch" />
+              <p className="cine-phone-eyebrow">Cardápio da sua casa · demonstração</p>
+              <p className="cine-phone-title">{RESTAURANTES[0].nome}</p>
+              <div className="cine-ring-row">
+                <svg className="cine-ring" viewBox="0 0 64 64" role="img" aria-label="Aberta 24 horas">
+                  <circle cx="32" cy="32" r="26" className="cine-ring-bg" />
+                  <circle cx="32" cy="32" r="26" className="cine-ring-fg" />
+                  <text x="32" y="37" textAnchor="middle" className="cine-ring-text">24h</text>
+                </svg>
+                <div>
+                  <p className="cine-ring-label">Aberta no celular</p>
+                  <p className="cine-ring-sub">mesmo com a porta fechada</p>
+                </div>
+              </div>
+              <div className="cine-item"><span>Lanche com adicionais</span><span className="cine-item-tag">exemplo</span></div>
+              <div className="cine-item"><span>Pedido montado no carrinho</span><span className="cine-item-tag">exemplo</span></div>
+              <div className="cine-item"><span>Cartão fidelidade digital</span><span className="cine-item-tag">exemplo</span></div>
+              <div className="cine-chips"><span className="cine-chip">Nome e cores dela</span><span className="cine-chip">Aviso de proximidade</span></div>
+            </div>
+            <span className="cine-badge cine-badge-a">Pedido no WhatsApp</span>
+            <span className="cine-badge cine-badge-b">Cliente voltando</span>
+          </div>
         </div>
       </header>
 
@@ -116,20 +152,22 @@ export function IntroPortfolio() {
         </div>
       </a>
 
-      <section className="px-5 sm:px-8 py-12">
+      <section id="beneficios" className="px-5 sm:px-8 py-12">
         <div className="mx-auto max-w-[980px]">
           <p className="text-[12px] font-bold tracking-[0.22em] uppercase text-[#a79a8c]">O que muda para a sua hamburgueria</p>
           <h2 className="font-display text-[34px] sm:text-[46px] leading-[1.02] mt-3">Hoje ele some.<br />Com o sistema, ele volta.</h2>
         </div>
         <div className="mx-auto max-w-[980px] grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
           {BENEFICIOS.map(({ icon: Icon, titulo, texto, grande }, i) => (
-            <article key={titulo} onMouseMove={tilt} onMouseLeave={untilt} style={{ transitionDelay: `${i * 70}ms` }} className={`reveal intro-card card-anim rounded-3xl border border-white/10 bg-white/[0.04] p-6 ${grande ? 'sm:col-span-2' : ''}`}>
+            <article key={titulo} onMouseMove={tilt} onMouseLeave={untilt} style={{ transitionDelay: `${i * 70}ms` }} className={`reveal intro-card card-anim overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-6 ${grande ? 'sm:col-span-2' : ''}`}>
+              <span className="card-glow" aria-hidden /><span className="card-brilho" aria-hidden />
               <Icon size={26} className="text-[#ffb25e]" />
               <h2 className="font-display text-[24px] mt-4 leading-tight">{titulo}</h2>
               <p className="text-[14px] leading-[1.65] text-[#cfc4b8] mt-2">{texto}</p>
             </article>
           ))}
-          <article onMouseMove={tilt} onMouseLeave={untilt} className="reveal intro-card card-anim intro-card-preco rounded-3xl p-6 text-black">
+          <article onMouseMove={tilt} onMouseLeave={untilt} className="reveal intro-card card-anim intro-card-preco overflow-hidden rounded-3xl p-6 text-black">
+            <span className="card-brilho" aria-hidden />
             <Flame size={26} />
             <h2 className="font-display text-[24px] mt-4 leading-tight">Sistema completo, montado para você</h2>
             <p className="text-[14px] leading-[1.65] mt-2 font-medium">Cardápio + cartão fidelidade prontos com a cara da sua casa, sem você precisar entender de tecnologia. Para os primeiros 30: <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade de R$ 29,90/mês.</p>
@@ -177,7 +215,7 @@ export function IntroPortfolio() {
           </div>
         </div>
         <p className="mx-auto max-w-[980px] mt-8 text-center text-[12px] text-[#a79a8c]">
-          Layon Dev · Contagem/MG · Demonstrações com dados de exemplo — a sua hamburgueria entra com nome, cores e cardápio reais.
+          Layon Dev · Contagem/MG · Demonstrações com dados de exemplo — a sua hamburgueria entra com nome, cores e cardápio reais. Hero inspirado em <a href="https://21st.dev/@jahed/components/cinematic-landing-hero" target="_blank" rel="noreferrer" className="underline">Cinematic Landing Hero (@jahed) no 21st.dev</a>, com implementação própria.
         </p>
       </section>
     </div>
