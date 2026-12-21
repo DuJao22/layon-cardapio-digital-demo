@@ -158,3 +158,30 @@
 .intro-loja-barra{transition:width .35s ease}
 .intro-loja:hover .intro-loja-barra{width:9px}
 @media (prefers-reduced-motion: reduce){.fullbanner-bg,.fullbanner-selo,.fullbanner-track{animation:none}.reveal{opacity:1;transform:none}.reveal-in{transition:none}.card-brilho{display:none}}
+
+/* Hero cinematográfico — implementação própria inspirada no #11494 (@jahed, 21st.dev) */
+.cine-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgb(255 247 237/.05) 1px,transparent 1px),linear-gradient(to bottom,rgb(255 247 237/.05) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 0%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 0%,transparent 72%)}
+.cine-grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.cine-phone-wrap{position:relative;justify-self:center;width:min(300px,86vw);animation:cine-float 6s ease-in-out infinite}
+@keyframes cine-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.cine-phone{position:relative;border-radius:38px;padding:26px 20px 22px;background:linear-gradient(160deg,#2a1408 0%,#140d09 58%,#241105 100%);border:1px solid rgb(255 247 237/.16);box-shadow:inset 0 0 0 6px #0a0502,inset 0 1px 0 rgb(255 247 237/.25),0 42px 80px -24px rgb(0 0 0/.85),0 24px 60px -28px rgb(234 88 12/.8);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.cine-notch{width:88px;height:5px;border-radius:999px;background:rgb(255 247 237/.28);margin:0 auto 18px}
+.cine-phone-eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ffb25e}
+.cine-phone-title{font-size:24px;font-weight:900;line-height:1.12;margin-top:6px}
+.cine-ring-row{display:flex;align-items:center;gap:14px;margin:18px 0;padding:14px;border-radius:20px;background:rgb(255 247 237/.06);border:1px solid rgb(255 247 237/.1)}
+.cine-ring{width:58px;height:58px;flex:none;transform:rotate(-90deg)}
+.cine-ring-bg{fill:none;stroke:rgb(255 247 237/.14);stroke-width:6}
+.cine-ring-fg{fill:none;stroke:#ff7a1a;stroke-width:6;stroke-linecap:round;stroke-dasharray:163.4;stroke-dashoffset:24;animation:cine-ring 2.2s cubic-bezier(.16,1,.3,1) both}
+@keyframes cine-ring{from{stroke-dashoffset:163.4}to{stroke-dashoffset:24}}
+.cine-ring-text{fill:#fff7ed;font-size:15px;font-weight:900;transform:rotate(90deg);transform-origin:32px 32px}
+.cine-ring-label{font-weight:900;font-size:15px}
+.cine-ring-sub{font-size:12px;color:#cfc4b8;margin-top:2px}
+.cine-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;margin-top:10px;border-radius:16px;background:rgb(255 247 237/.05);border:1px solid rgb(255 247 237/.09);font-size:13px;font-weight:700}
+.cine-item-tag{flex:none;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffb25e}
+.cine-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cine-chip{font-size:11px;font-weight:800;padding:7px 11px;border-radius:999px;background:linear-gradient(92deg,rgb(245 158 11/.25),rgb(255 90 26/.25));border:1px solid rgb(255 178 94/.4)}
+.cine-badge{position:absolute;z-index:2;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:9px 13px;border-radius:999px;color:#1c0a02;background:linear-gradient(92deg,#ffb25e,#ff7a1a);box-shadow:0 16px 34px -14px rgb(255 122 26/.9)}
+.cine-badge-a{top:-16px;left:-10px;transform:rotate(-5deg)}
+.cine-badge-b{bottom:42px;right:-12px;transform:rotate(4deg);background:#fff7ed;color:#9a3412}
+@media (max-width:420px){.cine-badge-a{left:-4px}.cine-badge-b{right:-4px}}
+@media (prefers-reduced-motion: reduce){.cine-phone-wrap,.cine-ring-fg{animation:none}.cine-phone{transition:none}}
